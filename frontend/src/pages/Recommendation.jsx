@@ -98,18 +98,13 @@ function Recommendation() {
             Home
           </button>
 
-          <button
-            className="nav-link"
-            onClick={() => navigate("/careers")}
-          >
-            Career Explorer
-          </button>
+          
 
-          <button className="nav-link">
-            About
-          </button>
+          <button className="nav-link" onClick={() => navigate("/about")}>
+  About
+</button>
 
-          <div className="user-icon">👤</div>
+         
         </div>
       </nav>
 
