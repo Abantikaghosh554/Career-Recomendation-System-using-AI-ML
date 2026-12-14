@@ -55,8 +55,8 @@ function Recommendation() {
   );
 
   const scoreEntries = Object.entries(careerScores)
-  .sort(([, scoreA], [, scoreB]) => Number(scoreB) - Number(scoreA))
-  .slice(0, 4);
+    .sort(([, scoreA], [, scoreB]) => Number(scoreB) - Number(scoreA))
+    .slice(0, 4);
   const maximumScore = Math.max(
     ...Object.values(careerScores).map(Number),
     1
@@ -74,14 +74,15 @@ function Recommendation() {
     "This career recommendation is based on your submitted education, skills, interests, and profile information.";
 
   const handleBackToForm = () => {
-    navigate("/");
+    navigate("/form");
   };
 
   const handleExploreCareer = () => {
-    if (careerDetails?.id) {
-      navigate(`/careers/${careerDetails.id}`);
+    const targetCareer = careerDetails?.name || recommendedCareer;
+    if (targetCareer) {
+      navigate(`/career/${encodeURIComponent(targetCareer)}`);
     } else {
-      navigate("/careers");
+      navigate("/");
     }
   };
 
@@ -94,17 +95,12 @@ function Recommendation() {
         </div>
 
         <div className="nav-links">
-          <button className="nav-link active" onClick={handleBackToForm}>
+          <button className="nav-link active" onClick={() => navigate("/")}>
             Home
           </button>
-
-          
-
           <button className="nav-link" onClick={() => navigate("/about")}>
-  About
-</button>
-
-         
+            About
+          </button>
         </div>
       </nav>
 
@@ -123,47 +119,45 @@ function Recommendation() {
         </section>
 
         <section className="recommended-card">
-  <div className="recommended-career-icon">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <rect x="10" y="38" width="10" height="16" rx="2"></rect>
-      <rect x="27" y="28" width="10" height="26" rx="2"></rect>
-      <rect x="44" y="16" width="10" height="38" rx="2"></rect>
-    </svg>
-  </div>
+          <div className="recommended-career-icon">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="10" y="38" width="10" height="16" rx="2"></rect>
+              <rect x="27" y="28" width="10" height="26" rx="2"></rect>
+              <rect x="44" y="16" width="10" height="38" rx="2"></rect>
+            </svg>
+          </div>
 
-  <div className="recommended-content">
-    <div className="recommendation-badge">
-      ✦ Recommended Career
-    </div>
+          <div className="recommended-content">
+            <div className="recommendation-badge">
+              ✦ Recommended Career
+            </div>
 
-    <h2>{recommendedCareer}</h2>
+            <h2>{recommendedCareer}</h2>
 
-    <p>{description}</p>
+            <p>{description}</p>
+          </div>
 
-    
-  </div>
-
-  <div className="career-illustration">
-    <img
-      src="/images/career-analytics-illustration.png"
-      alt="Career analytics illustration"
-    />
-  </div>
-</section>
+          <div className="career-illustration">
+            <img
+              src="/images/career-analytics-illustration.png"
+              alt="Career analytics illustration"
+            />
+          </div>
+        </section>
 
         <section className="why-career-card">
           <div className="why-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24">
-                <path d="M9 18h6" />
-                <path d="M10 21h4" />
-                <path d="M8.5 14.5C7.55 13.65 7 12.42 7 11a5 5 0 0 1 10 0c0 1.42-.55 2.65-1.5 3.5-.7.63-1.1 1.18-1.25 2H9.75c-.15-.82-.55-1.37-1.25-2Z" />
-                <path d="M12 2v1" />
-                <path d="M4.93 4.93l.7.7" />
-                <path d="M19.07 4.93l-.7.7" />
+              <path d="M9 18h6" />
+              <path d="M10 21h4" />
+              <path d="M8.5 14.5C7.55 13.65 7 12.42 7 11a5 5 0 0 1 10 0c0 1.42-.55 2.65-1.5 3.5-.7.63-1.1 1.18-1.25 2H9.75c-.15-.82-.55-1.37-1.25-2Z" />
+              <path d="M12 2v1" />
+              <path d="M4.93 4.93l.7.7" />
+              <path d="M19.07 4.93l-.7.7" />
             </svg>
-            </div>
+          </div>
 
-            <div>
+          <div>
             <h3>Why this career?</h3>
             <p>
               This career received the highest score from the
@@ -173,9 +167,9 @@ function Recommendation() {
             <div className="skill-chips">
               {requiredSkills.length > 0 ? (
                 requiredSkills.map((skill) => (
-                <span className="skill-chip" key={skill}>
+                  <span className="skill-chip" key={skill}>
                     {skill}
-                </span>
+                  </span>
                 ))
               ) : (
                 <span className="skill-chip">
@@ -189,24 +183,24 @@ function Recommendation() {
         <section className="scores-section">
           <div className="section-heading">
             <div className="score-title-group">
-                <div className="score-title-icon" aria-hidden="true">
+              <div className="score-title-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
-                    <rect x="3" y="13" width="4" height="8" rx="1" />
-                    <rect x="10" y="9" width="4" height="12" rx="1" />
-                    <rect x="17" y="4" width="4" height="17" rx="1" />
+                  <rect x="3" y="13" width="4" height="8" rx="1" />
+                  <rect x="10" y="9" width="4" height="12" rx="1" />
+                  <rect x="17" y="4" width="4" height="17" rx="1" />
                 </svg>
-                </div>
+              </div>
 
-                <div>
+              <div>
                 <h2>Career Match Scores</h2>
                 <p>Top career options based on your profile:</p>
-                </div>
+              </div>
             </div>
 
             <span className="score-note">
-                Based on your profile
+              Based on your profile
             </span>
-            </div>
+          </div>
 
           <div className="scores-card">
             {scoreEntries.map(([career, score]) => {
@@ -253,12 +247,12 @@ function Recommendation() {
             <div className="overview-card">
               <div className="overview-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="8"></circle>
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M12 4V2"></path>
-                    <path d="M20 12h2"></path>
+                  <circle cx="12" cy="12" r="8"></circle>
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M12 4V2"></path>
+                  <path d="M20 12h2"></path>
                 </svg>
-                </div>
+              </div>
               <h3>Key Responsibilities</h3>
               <p>{description}</p>
             </div>
@@ -266,11 +260,11 @@ function Recommendation() {
             <div className="overview-card">
               <div className="overview-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="4" y="12" width="4" height="8" rx="1"></rect>
-                    <rect x="10" y="8" width="4" height="12" rx="1"></rect>
-                    <rect x="16" y="4" width="4" height="16" rx="1"></rect>
+                  <rect x="4" y="12" width="4" height="8" rx="1"></rect>
+                  <rect x="10" y="8" width="4" height="12" rx="1"></rect>
+                  <rect x="16" y="4" width="4" height="16" rx="1"></rect>
                 </svg>
-                </div>
+              </div>
               <h3>Required Skills</h3>
 
               {requiredSkills.length > 0 ? (
@@ -287,12 +281,12 @@ function Recommendation() {
             <div className="overview-card">
               <div className="overview-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="8" cy="8" r="3"></circle>
-                    <circle cx="16" cy="8" r="3"></circle>
-                    <path d="M3 20c0-3 2-5 5-5s5 2 5 5"></path>
-                    <path d="M11 20c0-3 2-5 5-5s5 2 5 5"></path>
+                  <circle cx="8" cy="8" r="3"></circle>
+                  <circle cx="16" cy="8" r="3"></circle>
+                  <path d="M3 20c0-3 2-5 5-5s5 2 5 5"></path>
+                  <path d="M11 20c0-3 2-5 5-5s5 2 5 5"></path>
                 </svg>
-                </div>
+              </div>
               <h3>Career Opportunities</h3>
               <p>
                 Explore detailed career information and available
@@ -303,12 +297,12 @@ function Recommendation() {
             <div className="overview-card">
               <div className="overview-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 19V5"></path>
-                    <path d="M4 19h16"></path>
-                    <path d="M7 15l4-4 3 2 5-6"></path>
-                    <path d="M15 7h4v4"></path>
+                  <path d="M4 19V5"></path>
+                  <path d="M4 19h16"></path>
+                  <path d="M7 15l4-4 3 2 5-6"></path>
+                  <path d="M15 7h4v4"></path>
                 </svg>
-                </div>
+              </div>
               <h3>Average Salary</h3>
               <p>
                 Salary information is not provided by the current
