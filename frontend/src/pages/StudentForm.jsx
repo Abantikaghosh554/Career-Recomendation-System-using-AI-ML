@@ -322,7 +322,9 @@ function StudentForm() {
     <div className="student-wrapper">
 
       <div className="student-header">
-        <h1>AI Career Recommendation System</h1>
+        <h1 className="brand-title" style={{ fontSize: "2.4rem" }}>
+  Cogni<span className="brand-accent">vance</span>
+</h1>
         <p>
           Tell us about your education, skills, and experience to discover
           suitable career opportunities.

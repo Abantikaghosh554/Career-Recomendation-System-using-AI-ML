@@ -14,8 +14,8 @@ function Home() {
     },
     {
       num: "02",
-      title: "AI-ML Analysis",
-      desc: "Our machine learning model evaluates your profile across 14+ career paths and calculates personalized match scores."
+      title: "Profile Analysis",
+      desc: "Our recommendation engine evaluates your profile across 14+ career paths and calculates personalized match scores."
     },
     {
       num: "03",
@@ -26,7 +26,7 @@ function Home() {
 
   const highlights = [
     { label: "Career Paths", value: "14+" },
-    { label: "AI Powered", value: "ML Engine" },
+    { label: "Matching", value: "Personalized" },
     { label: "Learning Guides", value: "Interactive" },
     { label: "Cost", value: "100% Free" }
   ];
@@ -41,32 +41,24 @@ function Home() {
       <header className="home-navbar">
         <div className="home-brand" onClick={() => navigate("/")}>
           <span className="home-brand-icon">🎓</span>
-          <span>AI Career Recommendation System</span>
+          <span className="brand-title">
+            Cogni<span className="brand-accent">vance</span>
+          </span>
         </div>
-
-        <nav className="home-nav-links">
-          <button className="home-nav-btn active" onClick={() => navigate("/")}>
-            Home
-          </button>
-          <button className="home-nav-btn" onClick={() => navigate("/about")}>
-            About
-          </button>
-          <button className="home-nav-cta" onClick={() => navigate("/form")}>
-            Start Assessment
-          </button>
-        </nav>
       </header>
 
       <main className="home-container">
         {/* Hero Section */}
         <section className="home-hero">
-          <div className="home-badge">✦ AI & Machine Learning Career Guidance</div>
+          <div className="hero-brand-display">
+            Cogni<span>vance</span>
+          </div>
           <h1>
             Discover the Right Career Path <span>for Your Future</span>
           </h1>
           <p className="home-subtitle">
-            Unsure which career fits your skills and academic background? Our
-            AI-powered system analyzes your education, technical abilities, and
+            Unsure which career fits your skills and academic background?
+            Cognivance analyzes your education, technical abilities, and
             strengths to recommend your ideal career—complete with a step-by-step
             learning roadmap.
           </p>
@@ -82,7 +74,7 @@ function Home() {
               className="home-btn-secondary"
               onClick={() => navigate("/about")}
             >
-              Learn More About Project
+              About Cognivance
             </button>
           </div>
 
@@ -126,7 +118,7 @@ function Home() {
             <h2>Ready to find your best-fit career?</h2>
             <p>
               It takes less than 2 minutes to fill out your skills and get your
-              personalized AI recommendation.
+              personalized career recommendation.
             </p>
           </div>
           <button

@@ -51,7 +51,11 @@ function CareerDetails() {
         <div className="cd-bg-orb cd-orb-1"></div>
         <div className="cd-bg-orb cd-orb-2"></div>
         <header className="cd-navbar">
-          <div className="cd-brand">AI Career Recommendation System</div>
+          <div className="cd-brand">
+  <span className="brand-title">
+    Cogni<span className="brand-accent">vance</span>
+  </span>
+</div>
           <nav className="cd-nav-links">
             <Link to="/">Home</Link>
             <Link to="/about">About</Link>
@@ -86,7 +90,7 @@ function CareerDetails() {
           onClick={() => navigate("/")}
           style={{ cursor: "pointer" }}
         >
-          AI Career Explorer
+          Cognivance Explorer
         </div>
 
         <nav className="cd-nav-links">

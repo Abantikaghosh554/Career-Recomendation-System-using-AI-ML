@@ -91,7 +91,9 @@ function Recommendation() {
       <nav className="recommendation-navbar">
         <div className="brand-section">
           <div className="brand-icon">🎓</div>
-          <span>AI Career Recommendation System</span>
+          <span className="brand-title">
+  Cogni<span className="brand-accent">vance</span>
+</span>
         </div>
 
         <div className="nav-links">

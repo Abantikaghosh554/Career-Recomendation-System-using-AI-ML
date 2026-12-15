@@ -1,4 +1,3 @@
-
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./About.css";
@@ -9,8 +8,15 @@ function About() {
   return (
     <div className="about-page">
       <nav className="about-navbar">
-        <div className="about-brand">
-          <span>🎓</span> AI Career Recommendation System
+        <div
+          className="about-brand"
+          onClick={() => navigate("/")}
+          style={{ cursor: "pointer" }}
+        >
+          <span>🎓</span>
+          <span className="brand-title">
+            Cogni<span className="brand-accent">vance</span>
+          </span>
         </div>
 
         <div className="about-nav-links">
@@ -28,9 +34,7 @@ function About() {
             <span> Find Your Career Path.</span>
           </h1>
           <p>
-            Your skills and interests deserve the right direction.
-            Explore career opportunities with the power of Artificial
-            Intelligence and Machine Learning.
+           Your skills and interests deserve the right direction. Explore career opportunities with personalized, data-driven guidance.
           </p>
           <button onClick={() => navigate("/")}>
             Explore Your Career <span>→</span>
@@ -47,11 +51,10 @@ function About() {
         </div>
 
         <p className="about-description">
-          The AI Career Recommendation System is an intelligent platform
-          designed to help students identify suitable career opportunities.
-          It analyzes students' educational backgrounds, technical skills,
-          interests, experience and personal abilities to suggest relevant
-          career paths.
+          Cognivance is an intelligent platform designed to help students
+          identify suitable career opportunities. It analyzes students'
+          educational backgrounds, technical skills, interests, experience
+          and personal abilities to suggest relevant career paths.
 
           <br /><br />
 
@@ -105,14 +108,14 @@ function About() {
           </div>
 
           <div className="step-card">
-            <div className="step-number">02</div>
-            <div className="about-icon">🤖</div>
-            <h3>AI Analysis</h3>
-            <p>
-              The system analyzes your profile using Machine Learning
-              techniques to identify suitable career options.
-            </p>
-          </div>
+  <div className="step-number">02</div>
+  <div className="about-icon">🔍</div>
+  <h3>Profile Analysis</h3>
+  <p>
+    Cognivance evaluates your skills, education, and interests to
+    identify the career paths that fit you best.
+  </p>
+</div>
 
           <div className="step-card">
             <div className="step-number">03</div>
@@ -179,9 +182,11 @@ function About() {
       </section>
 
       <footer className="about-footer">
-        <h3>AI Career Recommendation System</h3>
+        <h3 className="brand-title">
+          Cogni<span className="brand-accent">vance</span>
+        </h3>
         <p>Helping students make smarter career decisions.</p>
-        <span>© 2026 AI Career Recommendation System. All rights reserved.</span>
+        <span>© 2026 Cognivance. All rights reserved.</span>
       </footer>
     </div>
   );
