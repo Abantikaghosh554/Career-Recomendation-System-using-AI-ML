@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, Float, String
 from database import Base
 
+
 class StudentDB(Base):
     __tablename__ = "students"
 
@@ -24,6 +25,12 @@ class StudentDB(Base):
     statistics_skill = Column(Integer)
     data_visualization_skill = Column(Integer)
 
+    c_skill = Column(Integer, nullable=False, default=0)
+    cpp_skill = Column(Integer, nullable=False, default=0)
+    dsa_skill = Column(Integer, nullable=False, default=0)
+    devops_skill = Column(Integer, nullable=False, default=0)
+    git_github_skill = Column(Integer, nullable=False, default=0)
+
     problem_solving = Column(Integer)
     analytical_thinking = Column(Integer)
     logical_reasoning = Column(Integer)
@@ -31,21 +38,6 @@ class StudentDB(Base):
 
     interest = Column(String(100))
     experience = Column(String(100))
-    
-"""class StudentDB(Base):
-    __tablename__ = "students"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(100))
-    education = Column(String(100))
-    cgpa = Column(Float)
-    java_skill = Column(Integer)
-    python_skill = Column(Integer)
-    sql_skill = Column(Integer)
-    problem_solving = Column(Integer)
-    communication = Column(Integer)
-    interest = Column(String(100))
-    experience = Column(String(100))"""
 
 
 class CareerDB(Base):

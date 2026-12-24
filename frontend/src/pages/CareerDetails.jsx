@@ -1,61 +1,111 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import API from "../services/api";
 import { careerDetails } from "../data/careerDetails";
 import "./CareerDetails.css";
 
 function CareerDetails() {
-  const { careerName } = useParams();
+  const { careerId } = useParams();
   const navigate = useNavigate();
 
-  const decodedName = decodeURIComponent(careerName || "");
-  const matchedKey = Object.keys(careerDetails).find(
-    (key) => key.toLowerCase() === decodedName.toLowerCase()
-  );
-  const career = matchedKey ? careerDetails[matchedKey] : null;
-
+  const [apiCareer, setApiCareer] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
   const [theme, setTheme] = useState("dark");
   const [activeTab, setActiveTab] = useState("all");
   const [completedSteps, setCompletedSteps] = useState([]);
   const [copied, setCopied] = useState(false);
 
-  // Load saved roadmap progress for this specific career
   useEffect(() => {
-    if (!matchedKey) return;
-    const saved = localStorage.getItem(`roadmap_progress_${matchedKey}`);
+    let cancelled = false;
+
+    const fetchCareer = async () => {
+      setLoading(true);
+      setErrorMessage("");
+      setApiCareer(null);
+
+      try {
+        const response = await API.get(`/careers/${careerId}`);
+        if (!cancelled) {
+          setApiCareer(response.data);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          if (error.response?.status === 404 || error.response?.status === 422) {
+            setErrorMessage(`We could not find a career with ID "${careerId}".`);
+          } else {
+            setErrorMessage("Could not load career details from the server. Please try again.");
+          }
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchCareer();
+    return () => {
+      cancelled = true;
+    };
+  }, [careerId]);
+
+  const careerName = apiCareer?.name || "";
+  const career = careerName ? careerDetails[careerName] || null : null;
+
+  useEffect(() => {
+    if (!careerName) return;
+    const saved = localStorage.getItem(`roadmap_progress_${careerName}`);
     setCompletedSteps(saved ? JSON.parse(saved) : []);
     setActiveTab("all");
-  }, [matchedKey]);
+  }, [careerName]);
 
   const toggleStep = (index) => {
+    if (!careerName) return;
     const updated = completedSteps.includes(index)
       ? completedSteps.filter((i) => i !== index)
       : [...completedSteps, index];
 
     setCompletedSteps(updated);
-    localStorage.setItem(`roadmap_progress_${matchedKey}`, JSON.stringify(updated));
+    localStorage.setItem(`roadmap_progress_${careerName}`, JSON.stringify(updated));
   };
 
   const handleCopyRoadmap = () => {
     if (!career) return;
     const text =
-      `${matchedKey} Roadmap:\n` +
+      `${careerName} Roadmap:\n` +
       career.futureRoadmap.map((s, i) => `${i + 1}. ${s}`).join("\n");
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (!career) {
+  if (loading) {
+    return (
+      <div className={`cd-page cd-theme-${theme}`}>
+        <div className="cd-bg-orb cd-orb-1"></div>
+        <div className="cd-bg-orb cd-orb-2"></div>
+        <main className="cd-container">
+          <div className="cd-glass-card cd-not-found">
+            <h1>Loading Career Guide...</h1>
+            <p>Fetching career details from the server.</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (!apiCareer) {
     return (
       <div className={`cd-page cd-theme-${theme}`}>
         <div className="cd-bg-orb cd-orb-1"></div>
         <div className="cd-bg-orb cd-orb-2"></div>
         <header className="cd-navbar">
           <div className="cd-brand">
-  <span className="brand-title">
-    Cogni<span className="brand-accent">vance</span>
-  </span>
-</div>
+            <span className="brand-title">
+              Cogni<span className="brand-accent">vance</span>
+            </span>
+          </div>
           <nav className="cd-nav-links">
             <Link to="/">Home</Link>
             <Link to="/about">About</Link>
@@ -64,9 +114,53 @@ function CareerDetails() {
         <main className="cd-container">
           <div className="cd-glass-card cd-not-found">
             <h1>Career Not Found</h1>
-            <p>We could not find detailed resources for "{decodedName}".</p>
-            <button className="cd-btn-primary" onClick={() => navigate("/")}>
+            <p>{errorMessage}</p>
+            <button className="cd-btn-primary" onClick={() => navigate("/form")}>
               Back to Form
+            </button>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (!career) {
+    const dbSkills = apiCareer.required_skills
+      ? apiCareer.required_skills.split(",").map((s) => s.trim()).filter(Boolean)
+      : [];
+
+    return (
+      <div className={`cd-page cd-theme-${theme}`}>
+        <div className="cd-bg-orb cd-orb-1"></div>
+        <div className="cd-bg-orb cd-orb-2"></div>
+        <header className="cd-navbar">
+          <div className="cd-brand" onClick={() => navigate("/")} style={{ cursor: "pointer" }}>
+            Cognivance Explorer
+          </div>
+          <nav className="cd-nav-links">
+            <Link to="/">Home</Link>
+            <Link to="/about">About</Link>
+          </nav>
+        </header>
+        <main className="cd-container">
+          <section className="cd-glass-card cd-hero">
+            <span className="cd-badge">Career Overview</span>
+            <h1>{apiCareer.name}</h1>
+            <p className="cd-overview">{apiCareer.description}</p>
+            {dbSkills.length > 0 && (
+              <ul className="cd-styled-list">
+                {dbSkills.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <div className="cd-actions">
+            <button className="cd-btn-secondary" onClick={() => navigate(-1)}>
+              {"\u2190 Back to Result"}
+            </button>
+            <button className="cd-btn-primary" onClick={() => navigate("/form")}>
+              Try Another Assessment
             </button>
           </div>
         </main>
@@ -80,7 +174,6 @@ function CareerDetails() {
 
   return (
     <div className={`cd-page cd-theme-${theme}`}>
-      {/* Ambient background glow orbs */}
       <div className="cd-bg-orb cd-orb-1"></div>
       <div className="cd-bg-orb cd-orb-2"></div>
 
@@ -101,23 +194,21 @@ function CareerDetails() {
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             title="Switch aesthetic theme"
           >
-            {theme === "dark" ? "☀ Soft Aurora" : "☾ Midnight Glass"}
+            {theme === "dark" ? "\u2600 Soft Aurora" : "\u263E Midnight Glass"}
           </button>
         </nav>
       </header>
 
       <main className="cd-container">
-        {/* Hero Card */}
         <section className="cd-glass-card cd-hero">
           <div className="cd-hero-top">
             <span className="cd-badge">Interactive Career Guide</span>
           </div>
 
-          <h1>{matchedKey}</h1>
+          <h1>{careerName}</h1>
           <p className="cd-tagline">{career.tagline}</p>
           <p className="cd-overview">{career.overview}</p>
 
-          {/* Interactive Filter Tabs */}
           <div className="cd-tabs">
             {[
               { id: "all", label: "All Resources" },
@@ -137,7 +228,6 @@ function CareerDetails() {
           </div>
         </section>
 
-        {/* Main Content Grid */}
         <div className="cd-grid">
           {(activeTab === "all" || activeTab === "learn") && (
             <>
@@ -156,7 +246,7 @@ function CareerDetails() {
                       className="cd-resource-card"
                     >
                       <span>{item.name}</span>
-                      <span className="cd-arrow">↗</span>
+                      <span className="cd-arrow">{"\u2197"}</span>
                     </a>
                   ))}
                 </div>
@@ -177,7 +267,7 @@ function CareerDetails() {
                       className="cd-resource-card cd-yt-card"
                     >
                       <span>{yt.title}</span>
-                      <span className="cd-play">▶</span>
+                      <span className="cd-play">{"\u25B6"}</span>
                     </a>
                   ))}
                 </div>
@@ -214,7 +304,6 @@ function CareerDetails() {
           )}
         </div>
 
-        {/* Interactive Roadmap Section */}
         {(activeTab === "all" || activeTab === "roadmap") && (
           <section className="cd-glass-card cd-roadmap-section">
             <div className="cd-roadmap-header">
@@ -225,7 +314,7 @@ function CareerDetails() {
                 </p>
               </div>
               <button className="cd-btn-ghost" onClick={handleCopyRoadmap}>
-                {copied ? "✓ Copied!" : "Copy Roadmap"}
+                {copied ? "\u2713 Copied!" : "Copy Roadmap"}
               </button>
             </div>
 
@@ -254,7 +343,7 @@ function CareerDetails() {
                     className={`cd-step-card ${isDone ? "done" : ""}`}
                     onClick={() => toggleStep(idx)}
                   >
-                    <div className="cd-checkbox">{isDone ? "✓" : idx + 1}</div>
+                    <div className="cd-checkbox">{isDone ? "\u2713" : idx + 1}</div>
                     <p>{step}</p>
                   </div>
                 );
@@ -263,11 +352,9 @@ function CareerDetails() {
           </section>
         )}
 
-        {/* Bottom Navigation */}
-       {/* Bottom Navigation */}
         <div className="cd-actions">
           <button className="cd-btn-secondary" onClick={() => navigate(-1)}>
-            ← Back to Result
+            {"\u2190 Back to Result"}
           </button>
           <button className="cd-btn-primary" onClick={() => navigate("/form")}>
             Try Another Assessment

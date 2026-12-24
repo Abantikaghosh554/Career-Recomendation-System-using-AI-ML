@@ -19,6 +19,10 @@ function Recommendation() {
     }
 
     const result = JSON.parse(storedResult);
+    if (result.career_id == null || !result.raw_scores || !result.max_scores) {
+      navigate("/form");
+      return;
+    }
     setRecommendation(result);
 
     const fetchCareers = async () => {
@@ -49,18 +53,27 @@ function Recommendation() {
 
   const recommendedCareer = recommendation.recommended_career;
   const careerScores = recommendation.career_scores || {};
+  const rawScores = recommendation.raw_scores || {};
+  const maxScores = recommendation.max_scores || {};
+  const tiedCareers = recommendation.tied_careers || [];
+  const otherTiedCareers = tiedCareers.filter(
+    (name) => name !== recommendedCareer
+  );
 
   const careerDetails = careers.find(
-    (career) => career.name === recommendedCareer
+    (career) => career.id === recommendation.career_id
   );
 
   const scoreEntries = Object.entries(careerScores)
-    .sort(([, scoreA], [, scoreB]) => Number(scoreB) - Number(scoreA))
+    .sort(([nameA, scoreA], [nameB, scoreB]) => {
+      const diff = Number(scoreB) - Number(scoreA);
+      if (diff !== 0) return diff;
+      const rawDiff =
+        Number(rawScores[nameB] || 0) - Number(rawScores[nameA] || 0);
+      if (rawDiff !== 0) return rawDiff;
+      return nameA.localeCompare(nameB);
+    })
     .slice(0, 4);
-  const maximumScore = Math.max(
-    ...Object.values(careerScores).map(Number),
-    1
-  );
 
   const requiredSkills = careerDetails?.required_skills
     ? careerDetails.required_skills
@@ -78,9 +91,8 @@ function Recommendation() {
   };
 
   const handleExploreCareer = () => {
-    const targetCareer = careerDetails?.name || recommendedCareer;
-    if (targetCareer) {
-      navigate(`/career/${encodeURIComponent(targetCareer)}`);
+    if (recommendation.career_id != null) {
+      navigate(`/career/${recommendation.career_id}`);
     } else {
       navigate("/");
     }
@@ -162,8 +174,15 @@ function Recommendation() {
           <div>
             <h3>Why this career?</h3>
             <p>
-              This career received the highest score from the
+              This career received the highest normalized skill match from the
               recommendation engine based on your submitted profile.
+              {recommendation.is_tie && otherTiedCareers.length > 0 && (
+                <>
+                  {" "}
+                  Tied on match percentage with {otherTiedCareers.join(", ")}{" "}
+                  (ordered by total rated points, then alphabetically).
+                </>
+              )}
             </p>
 
             <div className="skill-chips">
@@ -206,17 +225,19 @@ function Recommendation() {
 
           <div className="scores-card">
             {scoreEntries.map(([career, score]) => {
-              const numericScore = Number(score);
-              const percentage =
-                maximumScore > 0
-                  ? Math.round((numericScore / maximumScore) * 100)
-                  : 0;
+              const percentage = Math.min(Math.max(Number(score), 0), 100);
+              const rawScore = rawScores[career];
+              const maxScore = maxScores[career];
 
               return (
                 <div className="score-row" key={career}>
                   <div className="score-info">
                     <span className="career-name">{career}</span>
-                    <strong>{numericScore}</strong>
+                    <strong>
+                      {rawScore != null && maxScore != null
+                        ? `${rawScore}/${maxScore}`
+                        : `${percentage.toFixed(1)}%`}
+                    </strong>
                   </div>
 
                   <div className="score-bar">
@@ -229,7 +250,9 @@ function Recommendation() {
                   </div>
 
                   <span className="score-percentage">
-                    {percentage}%
+                    {Number.isInteger(percentage)
+                      ? `${percentage}%`
+                      : `${percentage.toFixed(1)}%`}
                   </span>
                 </div>
               );

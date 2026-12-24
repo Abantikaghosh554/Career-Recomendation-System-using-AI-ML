@@ -24,7 +24,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/form" element={<StudentForm />} />
         <Route path="/recommendation" element={<Recommendation />} />
-        <Route path="/career/:careerName" element={<CareerDetails />} />
+        <Route path="/career/:careerId" element={<CareerDetails />} />
         <Route path="/about" element={<About />} />
       </Routes>
     </Router>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import "./StudentForm.css";
 
@@ -35,15 +36,10 @@ const generalSkillOptions = [
   "Analytical Thinking",
   "Logical Reasoning",
   "Communication",
-  "Teamwork",
-  "Leadership",
-  "Time Management",
-  "Adaptability",
-  "Creativity",
-  "Decision Making",
 ];
 
 function StudentForm() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
     education: "",
@@ -106,8 +102,8 @@ function StudentForm() {
       return;
     }
 
-    if (generalSkills.length >= 5) {
-      alert("You can add a maximum of 5 general skills.");
+    if (generalSkills.length >= 4) {
+      alert("You can add a maximum of 4 general skills.");
       return;
     }
 
@@ -172,6 +168,11 @@ function StudentForm() {
       tableau_skill: 0,
       statistics_skill: 0,
       data_visualization_skill: 0,
+      c_skill: 0,
+      cpp_skill: 0,
+      dsa_skill: 0,
+      devops_skill: 0,
+      git_github_skill: 0,
 
     };
 
@@ -254,6 +255,26 @@ function StudentForm() {
           rating
         );
       }
+
+      if (skill.name === "C") {
+        technicalData.c_skill = rating;
+      }
+
+      if (skill.name === "C++") {
+        technicalData.cpp_skill = rating;
+      }
+
+      if (skill.name === "Data Structures & Algorithms") {
+        technicalData.dsa_skill = rating;
+      }
+
+      if (skill.name === "DevOps") {
+        technicalData.devops_skill = rating;
+      }
+
+      if (skill.name === "Git & GitHub") {
+        technicalData.git_github_skill = rating;
+      }
     });
 
     const generalData = {
@@ -300,7 +321,7 @@ function StudentForm() {
       JSON.stringify(response.data)
     );
 
-    window.location.href = "/recommendation";
+    navigate("/recommendation");
     } catch (error) {
       console.error("API Error:", error);
 

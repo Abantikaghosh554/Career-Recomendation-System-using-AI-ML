@@ -5,7 +5,7 @@ from models.db_models import CareerDB
 careers = [
     {
         "name": "ML Engineer",
-        "description": "Builds and deploys machine learning models and AI systems.",
+        "description": "Builds and deploys machine learning models and predictive systems.",
         "required_skills": "Python, Machine Learning, SQL"
     },
     {
@@ -17,6 +17,26 @@ careers = [
         "name": "Data Analyst",
         "description": "Analyzes data and creates reports to support business decisions.",
         "required_skills": "Python, SQL, Data Analysis"
+    },
+    {
+        "name": "Software Engineer",
+        "description": "Designs, builds, tests, and maintains reliable software applications and backend systems.",
+        "required_skills": "Java, Web Development, Problem Solving, Logical Reasoning"
+    },
+    {
+        "name": "Database Administrator",
+        "description": "Manages, secures, backs up, and optimizes relational database systems for performance and reliability.",
+        "required_skills": "SQL, Database Management, Logical Reasoning"
+    },
+    {
+        "name": "Cloud Engineer",
+        "description": "Designs, deploys, and maintains scalable cloud infrastructure, networking, and automated deployments.",
+        "required_skills": "Cloud Computing, Networking, Problem Solving"
+    },
+    {
+        "name": "Cybersecurity Analyst",
+        "description": "Monitors networks and systems, detects threats, and implements safeguards to protect data and infrastructure.",
+        "required_skills": "Networking, Cybersecurity, Logical Reasoning, Problem Solving"
     },
     {
         "name": "Business Analyst",
@@ -72,26 +92,29 @@ careers = [
 
 
 db = SessionLocal()
+try:
+    for career in careers:
+        existing = db.query(CareerDB).filter(
+            CareerDB.name == career["name"]
+        ).first()
 
-for career in careers:
+        if existing:
+            print(f"Already exists: {career['name']}")
+            continue
 
-    existing = db.query(CareerDB).filter(
-        CareerDB.name == career["name"]
-    ).first()
+        db.add(
+            CareerDB(
+                name=career["name"],
+                description=career["description"],
+                required_skills=career["required_skills"],
+            )
+        )
+        print(f"Added: {career['name']}")
 
-    if existing:
-        print(f"Already exists: {career['name']}")
-        continue
-
-    new_career = CareerDB(
-        name=career["name"],
-        description=career["description"],
-        required_skills=career["required_skills"]
-    )
-
-    db.add(new_career)
-
-db.commit()
-db.close()
-
-print("\nAll careers added successfully!")
+    db.commit()
+    print("\nSeed completed successfully!")
+except Exception:
+    db.rollback()
+    raise
+finally:
+    db.close()

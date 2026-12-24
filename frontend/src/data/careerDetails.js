@@ -459,6 +459,92 @@ export const careerDetails = {
       "Practice clear, polite written and spoken communication.",
       "Learn basic accounting or ERP tools to increase your value in private-sector offices."
     ]
+  },
+  "Database Administrator": {
+    tagline: "Keep critical data fast, available, and safely backed up.",
+    overview: "Database Administrators design schemas, tune SQL queries and indexes, manage user permissions, configure replication, and run backup and recovery procedures for production databases.",
+    whereToStudy: [
+      { name: "MySQL Official Documentation", url: "https://dev.mysql.com/doc/" },
+      { name: "PostgreSQL Official Documentation", url: "https://www.postgresql.org/docs/" }
+    ],
+    youtubeLinks: [
+      { title: "Hussein Nasser (Databases & Backend)", url: "https://www.youtube.com/@hnasr" },
+      { title: "freeCodeCamp.org Courses", url: "https://www.youtube.com/freecodecamp" }
+    ],
+    certifications: [
+      "Oracle MySQL Database Administration Professional (1Z0-918)",
+      "Oracle MySQL Implementation Associate (1Z0-922)",
+      "Microsoft Certified: Azure Database Administrator Associate"
+    ],
+    futureRoadmap: [
+      "Master SQL joins, constraints, normalization, and transactions (ACID).",
+      "Learn indexing internals, query execution plans (EXPLAIN), and slow-query tuning.",
+      "Practice backup, point-in-time recovery, and role-based access control.",
+      "Set up replication, failover, and automated monitoring in MySQL or PostgreSQL.",
+      "Long-Term: Move into Senior DBA, Database Reliability Engineer (DBRE), or Data Architect roles."
+    ],
+    improvementTips: [
+      "Practice tuning slow queries on large test datasets instead of tiny tables.",
+      "Always test restore procedures - backups are useless if recovery is untested.",
+      "Learn basic Linux administration and scripting (Bash or Python) for automation."
+    ]
+  },
+  "Cloud Engineer": {
+    tagline: "Architect scalable infrastructure that runs modern applications.",
+    overview: "Cloud Engineers provision, automate, secure, and monitor compute, storage, and networking resources on platforms such as AWS, Azure, and Google Cloud.",
+    whereToStudy: [
+      { name: "AWS Skill Builder", url: "https://skillbuilder.aws/" },
+      { name: "Microsoft Learn for Azure", url: "https://learn.microsoft.com/en-us/training/azure/" }
+    ],
+    youtubeLinks: [
+      { title: "NetworkChuck (Cloud & Networking Labs)", url: "https://www.youtube.com/networkchuck" },
+      { title: "freeCodeCamp.org Courses", url: "https://www.youtube.com/freecodecamp" }
+    ],
+    certifications: [
+      "AWS Certified Cloud Practitioner / Solutions Architect Associate",
+      "Microsoft Certified: Azure Fundamentals (AZ-900)",
+      "HashiCorp Certified: Terraform Associate"
+    ],
+    futureRoadmap: [
+      "Build strong fundamentals in Linux, TCP/IP networking, DNS, and HTTP/HTTPS.",
+      "Learn core cloud services: IAM, virtual machines, object storage, and VPC networking.",
+      "Containerize applications with Docker and set up basic CI/CD pipelines.",
+      "Automate infrastructure with Infrastructure as Code (such as Terraform).",
+      "Long-Term: Grow into Solutions Architect, DevOps Engineer, or Site Reliability Engineer (SRE) roles."
+    ],
+    improvementTips: [
+      "Always set billing alerts on personal cloud accounts before launching resources.",
+      "Focus on least-privilege IAM policies from day one.",
+      "Deploy one full-stack project end-to-end with logging and HTTPS enabled."
+    ]
+  },
+  "Cybersecurity Analyst": {
+    tagline: "Defend systems, networks, and data against real-world threats.",
+    overview: "Cybersecurity Analysts monitor logs and network traffic, assess vulnerabilities, investigate incidents, and harden applications and infrastructure against attacks.",
+    whereToStudy: [
+      { name: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+      { name: "Cloudflare Learning Center", url: "https://www.cloudflare.com/learning/" }
+    ],
+    youtubeLinks: [
+      { title: "NetworkChuck (Security & Networking)", url: "https://www.youtube.com/networkchuck" },
+      { title: "PowerCert Animated Videos", url: "https://www.youtube.com/@PowerCertAnimatedVideos" }
+    ],
+    certifications: [
+      "CompTIA Security+ (SY0-801 / SY0-701)",
+      "ISC2 Certified in Cybersecurity (CC)",
+      "TryHackMe / Blue Team Junior Practical Paths"
+    ],
+    futureRoadmap: [
+      "Master networking fundamentals (OSI/TCP-IP, DNS, TLS, firewalls) and Linux CLI.",
+      "Learn common web and API vulnerabilities (OWASP Top 10) using safe lab environments.",
+      "Practice log analysis, SIEM basics, packet inspection, and incident response workflows.",
+      "Participate in beginner Capture The Flag (CTF) labs to sharpen investigation habits.",
+      "Long-Term: Advance into SOC Lead, Incident Responder, Cloud Security Engineer, or Penetration Tester roles."
+    ],
+    improvementTips: [
+      "Document lab findings clearly - security teams value clear remediation reports.",
+      "Practice only on authorized lab environments and platforms you own or have permission to test.",
+      "Pair defensive fundamentals with basic Python or Bash scripting to automate log parsing."
+    ]
   }
 };
-careerDetails["Software Developer"] = careerDetails["Software Engineer"];
