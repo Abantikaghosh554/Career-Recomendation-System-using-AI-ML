@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, Float, String
+from sqlalchemy import Column, Integer, Float, String, Text, JSON
 from database import Base
 
 
@@ -47,3 +47,11 @@ class CareerDB(Base):
     name = Column(String(100))
     description = Column(String(500))
     required_skills = Column(String(500))
+
+    tagline = Column(String(300), nullable=True)
+    overview = Column(Text, nullable=True)
+    where_to_study = Column(JSON, nullable=True)
+    certifications = Column(JSON, nullable=True)
+    youtube_links = Column(JSON, nullable=True)
+    future_roadmap = Column(JSON, nullable=True)
+    improvement_tips = Column(JSON, nullable=True)

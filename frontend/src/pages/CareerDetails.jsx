@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import API from "../services/api";
-import { careerDetails } from "../data/careerDetails";
 import "./CareerDetails.css";
 
 function CareerDetails() {
@@ -51,7 +50,19 @@ function CareerDetails() {
   }, [careerId]);
 
   const careerName = apiCareer?.name || "";
-  const career = careerName ? careerDetails[careerName] || null : null;
+  const whereToStudy = apiCareer?.where_to_study || [];
+  const youtubeLinks = apiCareer?.youtube_links || [];
+  const certifications = apiCareer?.certifications || [];
+  const futureRoadmap = apiCareer?.future_roadmap || [];
+  const improvementTips = apiCareer?.improvement_tips || [];
+
+  const hasRichGuide = Boolean(
+    apiCareer &&
+      (apiCareer.tagline ||
+        apiCareer.overview ||
+        futureRoadmap.length > 0 ||
+        whereToStudy.length > 0)
+  );
 
   useEffect(() => {
     if (!careerName) return;
@@ -71,10 +82,10 @@ function CareerDetails() {
   };
 
   const handleCopyRoadmap = () => {
-    if (!career) return;
+    if (!hasRichGuide || futureRoadmap.length === 0) return;
     const text =
       `${careerName} Roadmap:\n` +
-      career.futureRoadmap.map((s, i) => `${i + 1}. ${s}`).join("\n");
+      futureRoadmap.map((s, i) => `${i + 1}. ${s}`).join("\n");
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -124,7 +135,7 @@ function CareerDetails() {
     );
   }
 
-  if (!career) {
+  if (!hasRichGuide) {
     const dbSkills = apiCareer.required_skills
       ? apiCareer.required_skills.split(",").map((s) => s.trim()).filter(Boolean)
       : [];
@@ -168,7 +179,7 @@ function CareerDetails() {
     );
   }
 
-  const totalSteps = career.futureRoadmap.length;
+  const totalSteps = futureRoadmap.length;
   const progressPercent =
     totalSteps > 0 ? Math.round((completedSteps.length / totalSteps) * 100) : 0;
 
@@ -206,8 +217,8 @@ function CareerDetails() {
           </div>
 
           <h1>{careerName}</h1>
-          <p className="cd-tagline">{career.tagline}</p>
-          <p className="cd-overview">{career.overview}</p>
+          {apiCareer.tagline && <p className="cd-tagline">{apiCareer.tagline}</p>}
+          <p className="cd-overview">{apiCareer.overview || apiCareer.description}</p>
 
           <div className="cd-tabs">
             {[
@@ -237,7 +248,7 @@ function CareerDetails() {
                   <h2>Where to Study</h2>
                 </div>
                 <div className="cd-link-cards">
-                  {career.whereToStudy.map((item, idx) => (
+                  {whereToStudy.map((item, idx) => (
                     <a
                       key={idx}
                       href={item.url}
@@ -258,7 +269,7 @@ function CareerDetails() {
                   <h2>Best YouTube Resources</h2>
                 </div>
                 <div className="cd-link-cards">
-                  {career.youtubeLinks.map((yt, idx) => (
+                  {youtubeLinks.map((yt, idx) => (
                     <a
                       key={idx}
                       href={yt.url}
@@ -282,7 +293,7 @@ function CareerDetails() {
                 <h2>Recommended Certifications</h2>
               </div>
               <ul className="cd-styled-list">
-                {career.certifications.map((cert, idx) => (
+                {certifications.map((cert, idx) => (
                   <li key={idx}>{cert}</li>
                 ))}
               </ul>
@@ -296,7 +307,7 @@ function CareerDetails() {
                 <h2>What to Improve</h2>
               </div>
               <ul className="cd-styled-list">
-                {career.improvementTips.map((tip, idx) => (
+                {improvementTips.map((tip, idx) => (
                   <li key={idx}>{tip}</li>
                 ))}
               </ul>
@@ -335,7 +346,7 @@ function CareerDetails() {
             </div>
 
             <div className="cd-roadmap-steps">
-              {career.futureRoadmap.map((step, idx) => {
+              {futureRoadmap.map((step, idx) => {
                 const isDone = completedSteps.includes(idx);
                 return (
                   <div

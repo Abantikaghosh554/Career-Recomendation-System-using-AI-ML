@@ -1,6 +1,6 @@
 # Cognivance - Career Recommendation System
 
-Full-stack web application built with **FastAPI**, **Pydantic v2**, **SQLAlchemy / MySQL**, and **React (Vite)** that evaluates a student's skill profile across seven technology career paths and provides structured learning roadmaps.
+Full-stack web application built with **FastAPI**, **Pydantic v2**, **SQLAlchemy / MySQL**, and **React (Vite)** that evaluates a student's skill profile across seven technology career paths and serves full learning roadmaps directly from MySQL.
 
 ---
 
@@ -10,7 +10,7 @@ Full-stack web application built with **FastAPI**, **Pydantic v2**, **SQLAlchemy
 - **Weighted Normalized Scoring Engine:** `POST /recommend` computes exact weighted match percentages (`weighted_raw / weighted_max * 100`) using Python `Fraction` arithmetic so roles with more skills do not dominate raw sums. Core technical skills carry weight `2` (or `3` for combined `networking_cybersecurity_skill` in Cybersecurity Analyst), while supporting technical skills and general skills (including `communication`) carry weight `1`.
 - **No Single-Language Penalty:** `Software Engineer` evaluates `max(java_skill, cpp_skill, c_skill)` as its core programming-language slot.
 - **Deterministic Tie-Breaking:** Ties are ordered by exact match ratio, then weighted raw points, then alphabetically, and surfaced explicitly via `is_tie` and `tied_careers`.
-- **ID-Based Career Lookup:** Recommendations return a database `career_id`, and `CareerDetails` fetches canonical records via `GET /careers/{career_id}` (returning HTTP `404` when missing) before pairing them with study links, certifications, and a `localStorage`-backed progress checklist.
+- **Database-Driven Career Guides:** `careers` stores each role's full guide (`tagline`, `overview`, `where_to_study`, `certifications`, `youtube_links`, `future_roadmap`, `improvement_tips`) in MySQL. `GET /careers/{career_id}` returns the canonical record (HTTP `404` when missing), and `CareerDetails` renders it directly with a `localStorage`-backed progress checklist.
 - **Clean Error & Session Handling:** Database writes run inside `try / except / rollback / finally` blocks so sessions always close and partial writes roll back on failure.
 
 ---
@@ -23,13 +23,16 @@ Career-Recomendation-System-using-AI-ML/
 |   |-- main.py                         # FastAPI entry point & CORS config
 |   |-- database.py                     # SQLAlchemy engine/session setup (.env)
 |   |-- add_careers.py                  # Idempotent seed script (17 career rows)
-|   |-- migrate_add_skills.py           # Idempotent ALTER TABLE migration for new skill columns
+|   |-- migrate_add_skills.py           # Idempotent migration for 5 CS skill columns
+|   |-- migrate_career_guides.py        # Idempotent migration & JSON guide backfill
 |   |-- .env.example                    # Required DB environment variable template
 |   |-- requirements.txt                # Pinned Python dependencies
+|   |-- data/
+|   |   \-- career_guides.json          # Canonical guide seed data for all 17 careers
 |   |-- models/
-|   |   |-- db_models.py                # StudentDB (23 skill columns) & CareerDB ORM tables
+|   |   |-- db_models.py                # StudentDB (29 cols) & CareerDB (11 cols)
 |   |   |-- student.py                  # Pydantic v2 input bounds & validation
-|   |   \-- career.py                   # Career schema
+|   |   \-- career.py                   # Pydantic v2 career summary/detail schemas
 |   |-- routes/
 |   |   |-- student_routes.py           # POST /students
 |   |   |-- career_routes.py            # GET /careers, GET /careers/{career_id}
@@ -39,12 +42,11 @@ Career-Recomendation-System-using-AI-ML/
     \-- src/
         |-- App.jsx                     # React Router routes
         |-- services/api.js             # Axios API client
-        |-- data/careerDetails.js       # Roadmaps, study links & certifications
         \-- pages/
             |-- Home.jsx
             |-- StudentForm.jsx         # /form
             |-- Recommendation.jsx      # /recommendation
-            |-- CareerDetails.jsx       # /career/:careerId
+            |-- CareerDetails.jsx       # /career/:careerId (100% API-driven)
             \-- About.jsx               # /about
 ```
 
@@ -74,24 +76,25 @@ The live scoring engine evaluates **7** technology careers mapped to columns in 
 | :--- | :--- | :--- |
 | `GET` | `/` | Backend health/welcome message |
 | `POST` | `/students` | Validates and persists all 23 skill fields in `students` |
-| `GET` | `/careers` | Lists all seeded career records |
-| `GET` | `/careers/{career_id}` | Returns a single career by ID, or HTTP `404` if missing |
+| `GET` | `/careers` | Lists all seeded career summaries (`CareerSummary`, including `tagline` and `has_guide`) |
+| `GET` | `/careers/{career_id}` | Returns full guide details (`CareerDetail`) from MySQL, or HTTP `404` if missing |
 | `POST` | `/recommend` | Validates bounds (`422` on invalid input), computes weighted normalized scores across 7 careers, persists student profile, returns `student_id`, `career_id`, `recommended_career`, `career_scores`, `raw_scores`, `max_scores`, `top_matches`, `is_tie`, and `tied_careers` |
 
 ---
 
 ## Local Setup
 
-### 1. Backend (FastAPI + MySQL)
+### 1. Backend (FastAPI + MySQL 8)
 
 ```powershell
 cd backend
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env      # then fill in your MySQL credentials
-python add_careers.py            # seeds missing careers without duplicating existing rows
-python migrate_add_skills.py     # adds newer skill columns safely on existing DBs
+Copy-Item .env.example .env       # then fill in your MySQL credentials
+python add_careers.py             # seeds missing careers without duplicating existing rows
+python migrate_add_skills.py      # adds newer skill columns safely on existing DBs
+python migrate_career_guides.py   # adds guide JSON columns & backfills all 17 guides
 python -m uvicorn main:app --reload
 ```
 

@@ -1,11 +1,13 @@
+from typing import List
 from fastapi import APIRouter, HTTPException
+from models.career import CareerDetail, CareerSummary
 from models.db_models import CareerDB
 from database import SessionLocal
 
 router = APIRouter()
 
 
-@router.get("/careers")
+@router.get("/careers", response_model=List[CareerSummary])
 def get_careers():
     db = SessionLocal()
     try:
@@ -16,6 +18,8 @@ def get_careers():
                 "name": career.name,
                 "description": career.description,
                 "required_skills": career.required_skills,
+                "tagline": career.tagline,
+                "has_guide": bool(career.future_roadmap),
             }
             for career in careers
         ]
@@ -23,7 +27,7 @@ def get_careers():
         db.close()
 
 
-@router.get("/careers/{career_id}")
+@router.get("/careers/{career_id}", response_model=CareerDetail)
 def get_career(career_id: int):
     db = SessionLocal()
     try:
@@ -36,6 +40,13 @@ def get_career(career_id: int):
             "name": career.name,
             "description": career.description,
             "required_skills": career.required_skills,
+            "tagline": career.tagline,
+            "overview": career.overview,
+            "where_to_study": career.where_to_study or [],
+            "certifications": career.certifications or [],
+            "youtube_links": career.youtube_links or [],
+            "future_roadmap": career.future_roadmap or [],
+            "improvement_tips": career.improvement_tips or [],
         }
     finally:
         db.close()
