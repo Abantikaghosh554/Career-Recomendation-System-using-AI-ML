@@ -7,6 +7,7 @@ function Recommendation() {
   const navigate = useNavigate();
 
   const [recommendation, setRecommendation] = useState(null);
+  const [mlResult, setMlResult] = useState(null);
   const [careers, setCareers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,6 +25,17 @@ function Recommendation() {
       return;
     }
     setRecommendation(result);
+
+    const storedMl = sessionStorage.getItem("mlRecommendationResult");
+    if (storedMl) {
+      try {
+        setMlResult(JSON.parse(storedMl));
+      } catch {
+        setMlResult(null);
+      }
+    } else {
+      setMlResult(null);
+    }
 
     const fetchCareers = async () => {
       try {
@@ -259,6 +271,72 @@ function Recommendation() {
             })}
           </div>
         </section>
+
+        {mlResult && (
+          <section className="ml-comparison-section">
+            <div className="ml-header">
+              <div>
+                <span className="ml-badge">
+                  ML Comparison &middot; {mlResult.model_name} v{mlResult.model_version}
+                </span>
+                <h2>Machine Learning Prediction</h2>
+              </div>
+              <span
+                className={`ml-agreement-pill ${
+                  mlResult.predicted_career === recommendedCareer ? "agree" : "differ"
+                }`}
+              >
+                {mlResult.predicted_career === recommendedCareer
+                  ? "Agrees with Rule Engine"
+                  : "Differs from Rule Engine"}
+              </span>
+            </div>
+
+            <div className="ml-body">
+              <div className="ml-summary-box">
+                <span className="ml-summary-label">Top ML Prediction</span>
+                <h3>{mlResult.predicted_career}</h3>
+                <p className="ml-confidence">
+                  Estimated probability: <strong>{Number(mlResult.confidence).toFixed(1)}%</strong>
+                </p>
+                {mlResult.career_id != null &&
+                  mlResult.predicted_career !== recommendedCareer && (
+                    <button
+                      type="button"
+                      className="ml-explore-btn"
+                      onClick={() => navigate(`/career/${mlResult.career_id}`)}
+                    >
+                      Explore {mlResult.predicted_career}
+                    </button>
+                  )}
+              </div>
+
+              <div className="ml-probs-box">
+                {(mlResult.top_predictions || []).map((item) => {
+                  const pct = Math.min(Math.max(Number(item.probability), 0), 100);
+                  return (
+                    <div className="ml-prob-row" key={item.name}>
+                      <span className="ml-prob-name">{item.name}</span>
+                      <div className="ml-prob-bar">
+                        <div
+                          className={`ml-prob-fill ${
+                            item.name === mlResult.predicted_career ? "top" : ""
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        ></div>
+                      </div>
+                      <span className="ml-prob-pct">{pct.toFixed(1)}%</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {mlResult.data_note && (
+              <p className="ml-data-note">{mlResult.data_note}</p>
+            )}
+          </section>
+        )}
 
         <section className="overview-section">
           <div className="section-heading">

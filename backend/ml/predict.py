@@ -1,105 +1,53 @@
-import pandas as pd
-import numpy as np
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 import joblib
+import pandas as pd
+
+try:
+    from .schema import DATA_NOTE, METRICS_PATH, MODEL_PATH
+except ImportError:
+    from schema import DATA_NOTE, METRICS_PATH, MODEL_PATH
 
 
-# ============================================================
-# 1. Load trained model and encoders
-# ============================================================
-
-model = joblib.load(
-    "ml/career_model.pkl"
-)
-
-categorical_encoder = joblib.load(
-    "ml/categorical_encoder.pkl"
-)
-
-skills_encoder = joblib.load(
-    "ml/skills_encoder.pkl"
-)
-
-career_label_encoder = joblib.load(
-    "ml/career_label_encoder.pkl"
-)
+def load_bundle(model_path: Path = MODEL_PATH) -> Optional[Dict[str, Any]]:
+    if not model_path.exists():
+        return None
+    bundle = joblib.load(model_path)
+    if not isinstance(bundle, dict) or "pipeline" not in bundle:
+        raise ValueError(f"Invalid ML bundle format at {model_path}")
+    return bundle
 
 
-print("Model and encoders loaded successfully!")
+def load_metrics(metrics_path: Path = METRICS_PATH) -> Optional[Dict[str, Any]]:
+    if not metrics_path.exists():
+        return None
+    return json.loads(metrics_path.read_text(encoding="utf-8"))
 
 
-# ============================================================
-# 2. Prediction function
-# ============================================================
+def predict_from_student(bundle: Dict[str, Any], student: Any) -> Dict[str, Any]:
+    feature_columns: List[str] = bundle["feature_columns"]
+    pipeline = bundle["pipeline"]
 
-def predict_career(student):
+    row = {col: float(getattr(student, col)) for col in feature_columns}
+    X = pd.DataFrame([row], columns=feature_columns)
 
-    # Convert student information into DataFrame
-    student_df = pd.DataFrame([student])
+    probs = pipeline.predict_proba(X)[0]
+    classes = [str(c) for c in pipeline.classes_]
 
-
-    # ========================================================
-    # 3. Encode categorical features
-    # ========================================================
-
-    categorical_columns = [
-        "Education",
-        "Specialization",
-        "Certifications"
-    ]
-
-    encoded_categorical = categorical_encoder.transform(
-        student_df[categorical_columns]
+    ranked = sorted(
+        zip(classes, probs),
+        key=lambda item: (-float(item[1]), item[0]),
     )
 
-
-    # ========================================================
-    # 4. Encode skills
-    # ========================================================
-
-    skills_data = student_df["Skills"].apply(
-        lambda x: [skill.strip() for skill in x.split(",")]
-    )
-
-    encoded_skills = skills_encoder.transform(
-        skills_data
-    )
-
-
-    # ========================================================
-    # 5. Combine all features
-    # ========================================================
-
-    X_new = np.hstack([
-        encoded_categorical,
-        encoded_skills,
-        student_df[
-            [
-                "CGPA",
-                "Problem Solving",
-                "Communication"
-            ]
-        ].values
-    ])
-
-
-    # ========================================================
-    # 6. Predict career
-    # ========================================================
-
-    prediction = model.predict(X_new)
-
-
-    # ========================================================
-    # 7. Convert predicted number into career name
-    # ========================================================
-
-    predicted_career = career_label_encoder.inverse_transform(
-        prediction
-    )
-
-
-    # ========================================================
-    # 8. Return career name
-    # ========================================================
-
-    return predicted_career[0]
+    return {
+        "model_name": bundle["model_name"],
+        "model_version": bundle["model_version"],
+        "predicted_career": ranked[0][0],
+        "confidence": round(float(ranked[0][1]) * 100, 1),
+        "ranked": [
+            {"name": name, "probability": round(float(prob) * 100, 1)}
+            for name, prob in ranked
+        ],
+        "data_note": bundle.get("data_note", DATA_NOTE),
+    }

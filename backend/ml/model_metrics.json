@@ -1,0 +1,224 @@
+{
+  "selected_model": "RandomForestClassifier",
+  "model_version": "1.0.0",
+  "dataset_rows": 4200,
+  "duplicate_rows": 0,
+  "train_rows": 3360,
+  "test_rows": 840,
+  "feature_count": 24,
+  "features": [
+    "cgpa",
+    "java_skill",
+    "python_skill",
+    "sql_skill",
+    "web_development_skill",
+    "data_analysis_skill",
+    "machine_learning_skill",
+    "database_management_skill",
+    "cloud_computing_skill",
+    "networking_cybersecurity_skill",
+    "ms_excel_skill",
+    "power_bi_skill",
+    "tableau_skill",
+    "statistics_skill",
+    "data_visualization_skill",
+    "c_skill",
+    "cpp_skill",
+    "dsa_skill",
+    "devops_skill",
+    "git_github_skill",
+    "problem_solving",
+    "analytical_thinking",
+    "logical_reasoning",
+    "communication"
+  ],
+  "classes": [
+    "Cloud Engineer",
+    "Cybersecurity Analyst",
+    "Data Analyst",
+    "Data Scientist",
+    "Database Administrator",
+    "ML Engineer",
+    "Software Engineer"
+  ],
+  "cv_folds": 5,
+  "cv_results": {
+    "LogisticRegression": {
+      "cv_accuracy_mean": 0.8432,
+      "cv_accuracy_std": 0.0058,
+      "cv_macro_f1_mean": 0.8434,
+      "cv_macro_f1_std": 0.0056
+    },
+    "RandomForestClassifier": {
+      "cv_accuracy_mean": 0.8461,
+      "cv_accuracy_std": 0.0039,
+      "cv_macro_f1_mean": 0.8459,
+      "cv_macro_f1_std": 0.0038
+    }
+  },
+  "holdout_accuracy": 0.8321,
+  "holdout_macro_f1": 0.8321,
+  "per_class_report": {
+    "Cloud Engineer": {
+      "precision": 0.8018,
+      "recall": 0.7177,
+      "f1_score": 0.7574,
+      "support": 124
+    },
+    "Cybersecurity Analyst": {
+      "precision": 0.7619,
+      "recall": 0.8136,
+      "f1_score": 0.7869,
+      "support": 118
+    },
+    "Data Analyst": {
+      "precision": 0.9167,
+      "recall": 0.9167,
+      "f1_score": 0.9167,
+      "support": 120
+    },
+    "Data Scientist": {
+      "precision": 0.8174,
+      "recall": 0.8034,
+      "f1_score": 0.8103,
+      "support": 117
+    },
+    "Database Administrator": {
+      "precision": 0.8308,
+      "recall": 0.871,
+      "f1_score": 0.8504,
+      "support": 124
+    },
+    "ML Engineer": {
+      "precision": 0.7951,
+      "recall": 0.8083,
+      "f1_score": 0.8017,
+      "support": 120
+    },
+    "Software Engineer": {
+      "precision": 0.9052,
+      "recall": 0.8974,
+      "f1_score": 0.9013,
+      "support": 117
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Cloud Engineer",
+      "Cybersecurity Analyst",
+      "Data Analyst",
+      "Data Scientist",
+      "Database Administrator",
+      "ML Engineer",
+      "Software Engineer"
+    ],
+    "matrix": [
+      [
+        89,
+        20,
+        0,
+        0,
+        8,
+        5,
+        2
+      ],
+      [
+        14,
+        96,
+        0,
+        0,
+        7,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        110,
+        7,
+        3,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        6,
+        94,
+        0,
+        17,
+        0
+      ],
+      [
+        2,
+        9,
+        3,
+        0,
+        108,
+        0,
+        2
+      ],
+      [
+        2,
+        0,
+        1,
+        14,
+        0,
+        97,
+        6
+      ],
+      [
+        4,
+        1,
+        0,
+        0,
+        4,
+        3,
+        105
+      ]
+    ]
+  },
+  "top_features": [
+    {
+      "feature": "machine_learning_skill",
+      "importance": 0.1049
+    },
+    {
+      "feature": "networking_cybersecurity_skill",
+      "importance": 0.0843
+    },
+    {
+      "feature": "dsa_skill",
+      "importance": 0.071
+    },
+    {
+      "feature": "database_management_skill",
+      "importance": 0.0691
+    },
+    {
+      "feature": "devops_skill",
+      "importance": 0.0629
+    },
+    {
+      "feature": "data_analysis_skill",
+      "importance": 0.0629
+    },
+    {
+      "feature": "statistics_skill",
+      "importance": 0.0514
+    },
+    {
+      "feature": "web_development_skill",
+      "importance": 0.0491
+    },
+    {
+      "feature": "ms_excel_skill",
+      "importance": 0.0485
+    },
+    {
+      "feature": "sql_skill",
+      "importance": 0.0461
+    }
+  ],
+  "data_note": "Trained on calibrated synthetic student profiles aligned to the 7-career web form schema (23 numeric skills + CGPA, matching the 3-7 technical skill sparsity). Not trained on real historical placement records."
+}

@@ -302,26 +302,38 @@ function StudentForm() {
       }
     });
 
+    const payload = {
+      name: formData.name,
+      education: formData.education,
+      cgpa: Number(formData.cgpa),
+
+      ...technicalData,
+      ...generalData,
+
+      interest: formData.interest,
+      experience: formData.experience,
+    };
+
     try {
-      const response = await API.post("/recommend", {
-        name: formData.name,
-        education: formData.education,
-        cgpa: Number(formData.cgpa),
-
-        ...technicalData,
-        ...generalData,
-
-        interest: formData.interest,
-        experience: formData.experience,
-      });
-
+      const response = await API.post("/recommend", payload);
       console.log("Recommendation Response:", response.data);
-        sessionStorage.setItem(
-      "recommendationResult",
-      JSON.stringify(response.data)
-    );
+      sessionStorage.setItem(
+        "recommendationResult",
+        JSON.stringify(response.data)
+      );
 
-    navigate("/recommendation");
+      try {
+        const mlResponse = await API.post("/recommend/ml", payload);
+        sessionStorage.setItem(
+          "mlRecommendationResult",
+          JSON.stringify(mlResponse.data)
+        );
+      } catch (mlError) {
+        console.warn("ML comparison endpoint unavailable:", mlError);
+        sessionStorage.removeItem("mlRecommendationResult");
+      }
+
+      navigate("/recommendation");
     } catch (error) {
       console.error("API Error:", error);
 

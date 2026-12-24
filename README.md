@@ -1,17 +1,17 @@
 # Cognivance - Career Recommendation System
 
-Full-stack web application built with **FastAPI**, **Pydantic v2**, **SQLAlchemy / MySQL**, and **React (Vite)** that evaluates a student's skill profile across seven technology career paths and serves full learning roadmaps directly from MySQL.
+Full-stack web application built with **FastAPI**, **Pydantic v2**, **SQLAlchemy / MySQL 8**, **scikit-learn**, and **React (Vite)**. It combines a deterministic weighted scoring engine with a supervised ML comparison classifier on the same **7 technology careers** and **23 numeric skill fields + CGPA**, serving full learning roadmaps directly from MySQL.
 
 ---
 
-## Key Features
+## Dual-Engine Architecture
 
-- **Validated Profile Input:** `StudentForm` collects education, CGPA (`0.0-10.0`), interest, experience, and `1-10` ratings across **23 persisted skill fields** (19 technical + 4 general; unselected skills default to `0`).
-- **Weighted Normalized Scoring Engine:** `POST /recommend` computes exact weighted match percentages (`weighted_raw / weighted_max * 100`) using Python `Fraction` arithmetic so roles with more skills do not dominate raw sums. Core technical skills carry weight `2` (or `3` for combined `networking_cybersecurity_skill` in Cybersecurity Analyst), while supporting technical skills and general skills (including `communication`) carry weight `1`.
-- **No Single-Language Penalty:** `Software Engineer` evaluates `max(java_skill, cpp_skill, c_skill)` as its core programming-language slot.
-- **Deterministic Tie-Breaking:** Ties are ordered by exact match ratio, then weighted raw points, then alphabetically, and surfaced explicitly via `is_tie` and `tied_careers`.
-- **Database-Driven Career Guides:** `careers` stores each role's full guide (`tagline`, `overview`, `where_to_study`, `certifications`, `youtube_links`, `future_roadmap`, `improvement_tips`) in MySQL. `GET /careers/{career_id}` returns the canonical record (HTTP `404` when missing), and `CareerDetails` renders it directly with a `localStorage`-backed progress checklist.
-- **Clean Error & Session Handling:** Database writes run inside `try / except / rollback / finally` blocks so sessions always close and partial writes roll back on failure.
+1. **Rule-Based Scoring Engine (`POST /recommend`):** Primary deterministic engine. Computes exact weighted match percentages (`weighted_raw / weighted_max * 100`) using Python `Fraction` arithmetic so roles with more skills do not dominate raw sums. Persists the submitted student profile to MySQL (`students`).
+   - Core technical skills carry weight `2` (or `3` for combined `networking_cybersecurity_skill` in Cybersecurity Analyst); supporting technical and general skills (including `communication`) carry weight `1`.
+   - `Software Engineer` evaluates `max(java_skill, cpp_skill, c_skill)` as its programming-language slot so polyglot or non-Java candidates are not penalized.
+   - Deterministic tie-breaking orders ties by exact ratio, weighted raw points, then alphabetically (`is_tie` and `tied_careers`).
+2. **ML Comparison Classifier (`POST /recommend/ml`):** Stateless (read-only) endpoint sharing the same `Student` Pydantic v2 schema and 7 tech career classes. Loads `backend/ml/career_pipeline.joblib` once during FastAPI `lifespan` startup using `pathlib`-safe paths, returns class probabilities across all 7 careers, and fails cleanly with HTTP `503` if the bundle is missing.
+3. **Database-Driven Career Guides (`GET /careers/{career_id}`):** `careers` stores `tagline`, `overview`, `where_to_study`, `certifications`, `youtube_links`, `future_roadmap`, and `improvement_tips` as MySQL JSON/text columns. `CareerDetails` renders directly from the API with a `localStorage`-backed progress checklist.
 
 ---
 
@@ -20,7 +20,7 @@ Full-stack web application built with **FastAPI**, **Pydantic v2**, **SQLAlchemy
 ```text
 Career-Recomendation-System-using-AI-ML/
 |-- backend/
-|   |-- main.py                         # FastAPI entry point & CORS config
+|   |-- main.py                         # FastAPI entry point, lifespan ML loader & CORS
 |   |-- database.py                     # SQLAlchemy engine/session setup (.env)
 |   |-- add_careers.py                  # Idempotent seed script (17 career rows)
 |   |-- migrate_add_skills.py           # Idempotent migration for 5 CS skill columns
@@ -36,27 +36,36 @@ Career-Recomendation-System-using-AI-ML/
 |   |-- routes/
 |   |   |-- student_routes.py           # POST /students
 |   |   |-- career_routes.py            # GET /careers, GET /careers/{career_id}
-|   |   \-- recommendation_routes.py    # POST /recommend
-|   \-- ml/                             # Offline exploratory ML prototype (not wired live)
+|   |   |-- recommendation_routes.py    # POST /recommend (rule-based + DB save)
+|   |   \-- ml_routes.py                # GET /ml/info, POST /recommend/ml (stateless)
+|   \-- ml/
+|       |-- __init__.py
+|       |-- schema.py                   # Shared feature list, classes & pathlib paths
+|       |-- generate_training_data.py   # Synthetic 7-career sparse dataset generator
+|       |-- train_pipeline.py           # 5-fold StratifiedKFold CV & bundle exporter
+|       |-- predict.py                  # Path-safe bundle loader & inference helper
+|       |-- career_training_data.csv    # 4,200 generated rows (24 features + target)
+|       |-- career_pipeline.joblib      # Serialized winning scikit-learn Pipeline
+|       \-- model_metrics.json          # CV, holdout metrics, confusion matrix & top features
 \-- frontend/
     \-- src/
         |-- App.jsx                     # React Router routes
         |-- services/api.js             # Axios API client
         \-- pages/
             |-- Home.jsx
-            |-- StudentForm.jsx         # /form
-            |-- Recommendation.jsx      # /recommendation
+            |-- StudentForm.jsx         # /form (3-7 tech skills, 2-4 general skills)
+            |-- Recommendation.jsx      # /recommendation (rule-based + ML comparison card)
             |-- CareerDetails.jsx       # /career/:careerId (100% API-driven)
             \-- About.jsx               # /about
 ```
 
 ---
 
-## Live Scored Careers (7)
+## Live Scored Careers (7) vs. Seeded DB Rows (17)
 
-The live scoring engine evaluates **7** technology careers mapped to columns in `students`:
+Both recommendation engines (`POST /recommend` and `POST /recommend/ml`) operate on the exact same **7** technology careers:
 
-| Career | Max Weighted Points | Weighted Formula (`skill * weight`) |
+| Career | Max Weighted Points | Rule-Based Formula (`skill * weight`) |
 | :--- | :---: | :--- |
 | `Data Analyst` | 110 | `sql*2`, `data_analysis*2`, `ms_excel*1`, `power_bi*1`, `tableau*1`, `statistics*1`, `data_visualization*1`, `analytical_thinking*1`, `communication*1` |
 | `Data Scientist` | 110 | `python*2`, `data_analysis*2`, `machine_learning*2`, `statistics*2`, `problem_solving*1`, `analytical_thinking*1`, `communication*1` |
@@ -66,7 +75,24 @@ The live scoring engine evaluates **7** technology careers mapped to columns in 
 | `Database Administrator` | 60 | `sql*2`, `database_management*2`, `logical_reasoning*1`, `communication*1` |
 | `Cybersecurity Analyst` | 60 | `networking_cybersecurity*3`, `logical_reasoning*1`, `problem_solving*1`, `communication*1` |
 
-`backend/add_careers.py` seeds those 7 careers plus 10 additional reference entries (17 rows total in `careers`). Those 10 non-IT entries are not scored by `POST /recommend` because `students` captures technical and core aptitude ratings.
+`backend/add_careers.py` seeds those 7 careers plus 10 additional non-IT reference rows (17 rows total in `careers`, all with guides in MySQL). Those 10 non-IT roles are browsable via `/careers/{career_id}` but are not scored by either engine because `students` collects technical and core aptitude ratings.
+
+---
+
+## ML Pipeline Evaluation & Data Limitation
+
+- **Features (24):** `cgpa` + 19 technical skills + 4 general skills (exact match to `StudentForm.jsx`).
+- **Dataset:** `4,200` rows (`3,360` train / `840` holdout test), `0` exact duplicates, median `5.00` non-zero technical skills per row (range `3-10`, matching the form's `3-7` skill cap plus denser API samples), overlapping secondary skills, and `6%` confuser label noise between adjacent tracks (`Cloud <-> Cyber`, `Data Scientist <-> ML Engineer`, `Data Analyst <-> Data Scientist`, `DBA <-> Cyber/Cloud`).
+- **5-Fold StratifiedKFold CV (training split only):**
+
+| Model | CV Accuracy | CV Macro-F1 | Selected |
+| :--- | :---: | :---: | :---: |
+| `LogisticRegression` (`StandardScaler` + linear baseline) | `0.8432 +/- 0.0058` | `0.8434 +/- 0.0056` | Baseline |
+| `RandomForestClassifier` (300 trees, `max_depth=14`, `min_samples_leaf=2`) | `0.8461 +/- 0.0039` | `0.8459 +/- 0.0038` | Yes (`+0.0025` Macro-F1) |
+
+- **Holdout Test (`840` rows):** Accuracy **`0.8321`**, Macro-F1 **`0.8321`** (note: the `0.0025` CV Macro-F1 margin between Random Forest and Logistic Regression is within normal fold-to-fold variance).
+- **Per-Class Holdout F1:** Data Analyst `0.917`, Software Engineer `0.901`, Database Administrator `0.850`, Data Scientist `0.810`, ML Engineer `0.802`, Cybersecurity Analyst `0.787`, Cloud Engineer `0.757`.
+- **Important Limitation:** Training profiles are calibrated **synthetic data** aligned to the web form schema—not real historical student placement records. The ML endpoint demonstrates end-to-end model training, validation, probability estimation, and safe serving; it should not be treated as a validated predictor of real-world hiring outcomes.
 
 ---
 
@@ -76,29 +102,33 @@ The live scoring engine evaluates **7** technology careers mapped to columns in 
 | :--- | :--- | :--- |
 | `GET` | `/` | Backend health/welcome message |
 | `POST` | `/students` | Validates and persists all 23 skill fields in `students` |
-| `GET` | `/careers` | Lists all seeded career summaries (`CareerSummary`, including `tagline` and `has_guide`) |
+| `GET` | `/careers` | Lists all 17 seeded career summaries (`CareerSummary`, including `tagline` and `has_guide`) |
 | `GET` | `/careers/{career_id}` | Returns full guide details (`CareerDetail`) from MySQL, or HTTP `404` if missing |
 | `POST` | `/recommend` | Validates bounds (`422` on invalid input), computes weighted normalized scores across 7 careers, persists student profile, returns `student_id`, `career_id`, `recommended_career`, `career_scores`, `raw_scores`, `max_scores`, `top_matches`, `is_tie`, and `tied_careers` |
+| `POST` | `/recommend/ml` | Stateless ML inference on the same `Student` schema; returns `model_name`, `model_version`, `career_id`, `predicted_career`, `confidence`, `top_predictions`, `all_probabilities`, and `data_note` (`503` if bundle is absent) |
+| `GET` | `/ml/info` | Returns ML bundle load status, features, classes, `data_note`, and `model_metrics.json` |
 
 ---
 
 ## Local Setup
 
-### 1. Backend (FastAPI + MySQL 8)
+### 1. Backend (FastAPI + MySQL 8 + ML Pipeline)
 
 ```powershell
 cd backend
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env       # then fill in your MySQL credentials
-python add_careers.py             # seeds missing careers without duplicating existing rows
-python migrate_add_skills.py      # adds newer skill columns safely on existing DBs
-python migrate_career_guides.py   # adds guide JSON columns & backfills all 17 guides
+Copy-Item .env.example .env            # fill in your MySQL credentials
+python add_careers.py                  # seeds missing careers without duplicating rows
+python migrate_add_skills.py           # adds newer skill columns safely on existing DBs
+python migrate_career_guides.py        # adds guide JSON columns & backfills all 17 guides
+python ml/generate_training_data.py    # optional: regenerate synthetic 4,200-row dataset
+python ml/train_pipeline.py            # optional: retrain, cross-validate & save bundle
 python -m uvicorn main:app --reload
 ```
 
-Backend runs at `http://127.0.0.1:8000` (interactive OpenAPI docs at `/docs`).
+Backend runs at `http://127.0.0.1:8000` (OpenAPI docs at `/docs`).
 
 ### 2. Frontend (React + Vite)
 
@@ -109,13 +139,3 @@ npm run dev
 ```
 
 Frontend runs at `http://localhost:5173`. Both `http://localhost:5173` and `http://127.0.0.1:5173` are allowed in CORS inside `backend/main.py`.
-
----
-
-## Offline ML Prototype (`backend/ml/`) - Current Limitation
-
-The `backend/ml/` directory contains an exploratory **Random Forest** experiment trained on synthetic profiles (`generate_training_data.py` repeats each profile row from `career_profiles.csv` 300 times with randomized `CGPA`, `Problem Solving`, and `Communication`).
-
-- It is **intentionally not wired into the live `/recommend` endpoint** due to a schema mismatch (`predict.py` expects `Specialization` and `Certifications` columns not collected by the web form) and deterministic label leakage (categorical columns map 1-to-1 to the target label).
-
-Future ML work would require real or noise-injected labeled data, aligned web-form features, stratified cross-validation with a confusion matrix, and path-safe model loading at startup.
